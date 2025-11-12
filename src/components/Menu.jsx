@@ -1,0 +1,262 @@
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useInView } from 'framer-motion'
+import { useRef } from 'react'
+
+// Helper function to get image URL from public folder
+const getImageUrl = (filename) => {
+  return `/images/${filename}`
+}
+
+const Menu = () => {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: '-50px' })
+  const [selectedProduct, setSelectedProduct] = useState(null)
+
+  // Close modal on ESC key
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedProduct(null)
+      }
+    }
+    if (selectedProduct) {
+      document.addEventListener('keydown', handleEscape)
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = 'unset'
+    }
+  }, [selectedProduct])
+
+  const products = [
+    {
+      name: 'Banana Muffins',
+      image: getImageUrl('banana muffins.jpg'),
+      description: 'Moist and fluffy muffins with fresh bananas',
+      price: '$4.99',
+    },
+    {
+      name: 'Banana Bread',
+      image: getImageUrl('banna bread.jpg'),
+      description: 'Classic homemade banana bread, perfectly sweet',
+      price: '$6.99',
+    },
+    {
+      name: 'Cinnamon Rolls',
+      image: getImageUrl('Cinnamon Rolls.jpg'),
+      description: 'Warm, gooey cinnamon rolls with cream cheese frosting',
+      price: '$5.99',
+    },
+    {
+      name: 'Custom Bento Cake',
+      image: getImageUrl('custom bento cake.jpg'),
+      description: 'Adorable personalized bento cakes for any occasion',
+      price: '$12.99',
+    },
+    {
+      name: 'Custom Letter Cake',
+      image: getImageUrl('custom letter cake.jpg'),
+      description: 'Beautiful letter-shaped cakes with fresh decorations',
+      price: '$15.99',
+    },
+    {
+      name: 'Customize Cake',
+      image: getImageUrl('Customize Cake.jpg'),
+      description: 'Fully customizable cakes made to your specifications',
+      price: 'From $25.99',
+    },
+    {
+      name: 'Double Chocolate Brownies',
+      image: getImageUrl('double chocolate brownies.jpg'),
+      description: 'Rich, fudgy brownies with double chocolate chips',
+      price: '$5.99',
+    },
+    {
+      name: 'Flower Cake',
+      image: getImageUrl('flower cake.jpg'),
+      description: 'Elegant cake decorated with beautiful edible flowers',
+      price: '$28.99',
+    },
+    {
+      name: 'Money Cake',
+      image: getImageUrl('money cake.jpg'),
+      description: 'Surprise cake with hidden money inside',
+      price: '$35.99',
+    },
+    {
+      name: 'Number Cake',
+      image: getImageUrl('number cake.jpg'),
+      description: 'Celebration number cakes for birthdays and anniversaries',
+      price: '$18.99',
+    },
+    {
+      name: 'Oreo Cookies',
+      image: getImageUrl('orea cookies.jpg'),
+      description: 'Homemade Oreo-style cookies with creamy filling',
+      price: '$4.99',
+    },
+    {
+      name: 'Sansrival Cake',
+      image: getImageUrl('sansrival cake.jpg'),
+      description: 'Traditional Filipino layered cake with buttercream',
+      price: '$22.99',
+    },
+    {
+      name: 'S\'mores Cookies',
+      image: getImageUrl('smores cookies.jpg'),
+      description: 'Gooey cookies with marshmallows, chocolate, and graham',
+      price: '$5.99',
+    },
+    {
+      name: 'Ube Cake',
+      image: getImageUrl('ube cake.jpg'),
+      description: 'Delicious purple yam cake with creamy frosting',
+      price: '$19.99',
+    },
+    {
+      name: 'Ube Cheesecake',
+      image: getImageUrl('ube cheese cake.jpg'),
+      description: 'Creamy ube-flavored cheesecake with a graham crust',
+      price: '$24.99',
+    },
+  ]
+
+  return (
+    <>
+      <section
+        id="menu"
+        ref={ref}
+        className="py-20 px-4 bg-gradient-to-b from-cream to-warm-cream"
+      >
+        <div className="container mx-auto max-w-7xl">
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.8 }}
+            className="text-4xl md:text-5xl font-bold text-soft-brown text-center mb-12"
+          >
+            Our Menu
+          </motion.h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {products.map((product, index) => (
+              <motion.div
+                key={product.name}
+                initial={{ opacity: 0, y: 50 }}
+                animate={
+                  isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }
+                }
+                transition={{ delay: index * 0.1, duration: 0.6 }}
+                whileHover={{
+                  scale: 1.05,
+                  y: -10,
+                }}
+                className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-shadow duration-300"
+              >
+                <div className="relative h-48 overflow-hidden cursor-pointer">
+                  <motion.img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                    whileHover={{ scale: 1.1 }}
+                    transition={{ duration: 0.3 }}
+                    onClick={() => setSelectedProduct(product)}
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-soft-brown mb-2">
+                    {product.name}
+                  </h3>
+                  <p className="text-gray-600 text-sm mb-4">
+                    {product.description}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-bold text-soft-brown">
+                      {product.price}
+                    </span>
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="bg-baby-pink text-soft-brown px-4 py-2 rounded-full text-sm font-semibold hover:bg-pastel-pink transition-colors"
+                    >
+                      Order
+                    </motion.button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Image Modal/Lightbox */}
+      <AnimatePresence>
+        {selectedProduct && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+            onClick={() => setSelectedProduct(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ duration: 0.3, type: 'spring', damping: 25 }}
+              className="relative max-w-4xl w-full mx-4 bg-white rounded-2xl overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Close Button */}
+              <motion.button
+                whileHover={{ scale: 1.1, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setSelectedProduct(null)}
+                className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-2xl font-bold text-gray-700 shadow-lg transition-colors"
+                aria-label="Close modal"
+              >
+                ×
+              </motion.button>
+
+              {/* Image */}
+              <div className="relative w-full h-96 md:h-[500px] overflow-hidden bg-gray-100">
+                <img
+                  src={selectedProduct.image}
+                  alt={selectedProduct.name}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              {/* Product Info */}
+              <div className="p-6 md:p-8 bg-gradient-to-br from-baby-pink/20 to-pastel-pink/20">
+                <h3 className="text-2xl md:text-3xl font-bold text-soft-brown mb-2">
+                  {selectedProduct.name}
+                </h3>
+                <p className="text-gray-600 mb-4">{selectedProduct.description}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-bold text-soft-brown">
+                    {selectedProduct.price}
+                  </span>
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="bg-soft-brown text-white px-6 py-3 rounded-full font-semibold hover:bg-[#C89664] transition-colors shadow-lg"
+                  >
+                    Order Now
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+export default Menu
