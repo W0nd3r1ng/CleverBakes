@@ -7,6 +7,7 @@ import Menu from './components/Menu'
 import Testimonials from './components/Testimonials'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import BackgroundAnimation from './components/BackgroundAnimation'
 
 function App() {
   const [showPreloader, setShowPreloader] = useState(true)
@@ -19,14 +20,17 @@ function App() {
     <>
       {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
       {!showPreloader && (
-        <div className="min-h-screen">
-          <Navbar />
-          <Hero />
-          <About />
-          <Menu />
-          <Testimonials />
-          <Contact />
-          <Footer />
+        <div className="min-h-screen relative">
+          <BackgroundAnimation />
+          <div className="relative z-10">
+            <Navbar />
+            <Hero />
+            <About />
+            <Menu />
+            <Testimonials />
+            <Contact />
+            <Footer />
+          </div>
         </div>
       )}
     </>

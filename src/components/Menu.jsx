@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useInView } from 'framer-motion'
 import { useRef } from 'react'
+import OrderModal from './OrderModal'
+import Toast from './Toast'
 
 // Helper function to get image URL from public folder
 const getImageUrl = (filename) => {
@@ -12,15 +14,18 @@ const Menu = () => {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-50px' })
   const [selectedProduct, setSelectedProduct] = useState(null)
+  const [orderProduct, setOrderProduct] = useState(null)
+  const [showToast, setShowToast] = useState(false)
 
   // Close modal on ESC key
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
         setSelectedProduct(null)
+        setOrderProduct(null)
       }
     }
-    if (selectedProduct) {
+    if (selectedProduct || orderProduct) {
       document.addEventListener('keydown', handleEscape)
       document.body.style.overflow = 'hidden'
     } else {
@@ -30,98 +35,112 @@ const Menu = () => {
       document.removeEventListener('keydown', handleEscape)
       document.body.style.overflow = 'unset'
     }
-  }, [selectedProduct])
+  }, [selectedProduct, orderProduct])
+
+  // Handle order success
+  const handleOrderSuccess = () => {
+    setShowToast(true)
+    setTimeout(() => {
+      setShowToast(false)
+    }, 4000)
+  }
+
+  // Handle order button click
+  const handleOrderClick = (product) => {
+    setSelectedProduct(null) // Close image modal if open
+    setOrderProduct(product)
+  }
 
   const products = [
     {
       name: 'Banana Muffins',
       image: getImageUrl('banana muffins.jpg'),
       description: 'Moist and fluffy muffins with fresh bananas',
-      price: '$4.99',
+      price: 250,
     },
     {
       name: 'Banana Bread',
       image: getImageUrl('banna bread.jpg'),
       description: 'Classic homemade banana bread, perfectly sweet',
-      price: '$6.99',
+      price: 350,
     },
     {
       name: 'Cinnamon Rolls',
       image: getImageUrl('Cinnamon Rolls.jpg'),
       description: 'Warm, gooey cinnamon rolls with cream cheese frosting',
-      price: '$5.99',
+      price: 300,
     },
     {
       name: 'Custom Bento Cake',
       image: getImageUrl('custom bento cake.jpg'),
       description: 'Adorable personalized bento cakes for any occasion',
-      price: '$12.99',
+      price: 650,
     },
     {
       name: 'Custom Letter Cake',
       image: getImageUrl('custom letter cake.jpg'),
       description: 'Beautiful letter-shaped cakes with fresh decorations',
-      price: '$15.99',
+      price: 800,
     },
     {
       name: 'Customize Cake',
       image: getImageUrl('Customize Cake.jpg'),
       description: 'Fully customizable cakes made to your specifications',
-      price: 'From $25.99',
+      price: 1300,
     },
     {
       name: 'Double Chocolate Brownies',
       image: getImageUrl('double chocolate brownies.jpg'),
       description: 'Rich, fudgy brownies with double chocolate chips',
-      price: '$5.99',
+      price: 300,
     },
     {
       name: 'Flower Cake',
       image: getImageUrl('flower cake.jpg'),
       description: 'Elegant cake decorated with beautiful edible flowers',
-      price: '$28.99',
+      price: 1450,
     },
     {
       name: 'Money Cake',
       image: getImageUrl('money cake.jpg'),
       description: 'Surprise cake with hidden money inside',
-      price: '$35.99',
+      price: 1800,
     },
     {
       name: 'Number Cake',
       image: getImageUrl('number cake.jpg'),
       description: 'Celebration number cakes for birthdays and anniversaries',
-      price: '$18.99',
+      price: 950,
     },
     {
       name: 'Oreo Cookies',
       image: getImageUrl('orea cookies.jpg'),
       description: 'Homemade Oreo-style cookies with creamy filling',
-      price: '$4.99',
+      price: 250,
     },
     {
       name: 'Sansrival Cake',
       image: getImageUrl('sansrival cake.jpg'),
       description: 'Traditional Filipino layered cake with buttercream',
-      price: '$22.99',
+      price: 1150,
     },
     {
       name: 'S\'mores Cookies',
       image: getImageUrl('smores cookies.jpg'),
       description: 'Gooey cookies with marshmallows, chocolate, and graham',
-      price: '$5.99',
+      price: 300,
     },
     {
       name: 'Ube Cake',
       image: getImageUrl('ube cake.jpg'),
       description: 'Delicious purple yam cake with creamy frosting',
-      price: '$19.99',
+      price: 1000,
     },
     {
       name: 'Ube Cheesecake',
       image: getImageUrl('ube cheese cake.jpg'),
       description: 'Creamy ube-flavored cheesecake with a graham crust',
-      price: '$24.99',
+      price: 1250,
     },
   ]
 
@@ -176,14 +195,15 @@ const Menu = () => {
                   </p>
                   <div className="flex items-center justify-between">
                     <span className="text-lg font-bold text-soft-brown">
-                      {product.price}
+                      ₱{product.price}
                     </span>
                     <motion.button
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
+                      onClick={() => handleOrderClick(product)}
                       className="bg-baby-pink text-soft-brown px-4 py-2 rounded-full text-sm font-semibold hover:bg-pastel-pink transition-colors"
                     >
-                      Order
+                      Order Now
                     </motion.button>
                   </div>
                 </div>
@@ -240,11 +260,12 @@ const Menu = () => {
                 <p className="text-gray-600 mb-4">{selectedProduct.description}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold text-soft-brown">
-                    {selectedProduct.price}
+                    ₱{selectedProduct.price}
                   </span>
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={() => handleOrderClick(selectedProduct)}
                     className="bg-soft-brown text-white px-6 py-3 rounded-full font-semibold hover:bg-[#C89664] transition-colors shadow-lg"
                   >
                     Order Now
@@ -255,6 +276,20 @@ const Menu = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Order Modal */}
+      <OrderModal
+        product={orderProduct}
+        isOpen={!!orderProduct}
+        onClose={() => setOrderProduct(null)}
+        onOrderSuccess={handleOrderSuccess}
+      />
+
+      {/* Toast Notification */}
+      <Toast
+        isVisible={showToast}
+        message="Order sent to CleverBakes Messenger! 💕"
+      />
     </>
   )
 }

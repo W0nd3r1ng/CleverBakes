@@ -22,9 +22,9 @@ const Contact = () => {
 
     try {
       // EmailJS configuration
-      const serviceId = 'service_test'
-      const templateId = 'template_test'
-      const publicKey = 'YOUR_PUBLIC_KEY' // Replace with your actual public key
+      const serviceId = 'service_3xnqzhs'
+      const templateId = 'template_v0ban7n'
+      const publicKey = '6V8hBRlNQ-Z_aB5IX' // Replace with your actual public key
 
       // Prepare template parameters
       const templateParams = {
@@ -106,14 +106,14 @@ const Contact = () => {
                   <span className="text-2xl">📞</span>
                   <div>
                     <p className="font-semibold">Phone</p>
-                    <p>(555) 123-4567</p>
+                    <p>+639387805835</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <span className="text-2xl">✉️</span>
                   <div>
                     <p className="font-semibold">Email</p>
-                    <p>hello@cleverbakes.com</p>
+                    <p>cleverbakes@gmail.com</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
