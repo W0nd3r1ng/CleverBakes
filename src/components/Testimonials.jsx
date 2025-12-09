@@ -1,12 +1,74 @@
 import { motion } from 'framer-motion'
 import { useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { useRef, useEffect, useState } from 'react'
 
 const Testimonials = () => {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
+  const [testimonials, setTestimonials] = useState([])
+  const [form, setForm] = useState({ name: '', rating: 5, message: '' })
+  const [notice, setNotice] = useState('')
 
-  const testimonials = [
+  useEffect(() => {
+    const load = () => {
+      const remote =
+        typeof window !== 'undefined' && window.__CLEVER_DATA__?.getLatest
+          ? window.__CLEVER_DATA__.getLatest().reviews
+          : null
+      if (remote && remote.length) {
+        setTestimonials(
+          remote.map((r) => ({
+            name: r.name,
+            text: r.message,
+            rating: r.rating || 5,
+          }))
+        )
+      } else {
+        setTestimonials(fallbackTestimonials)
+      }
+    }
+    load()
+    const onStorage = (e) => {
+      if (['reviews'].includes(e.key)) load()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setForm((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (!form.name.trim() || !form.message.trim()) {
+      setNotice('Please fill all fields.')
+      return
+    }
+    const entry = {
+      id: Date.now().toString(),
+      name: form.name.trim(),
+      message: form.message.trim(),
+      rating: Number(form.rating) || 5,
+      approved: false,
+      avatarColor: pastelColor(),
+      initials: initials(form.name),
+      createdAt: new Date().toISOString(),
+    }
+    try {
+      const raw = localStorage.getItem('reviews')
+      const list = raw ? JSON.parse(raw) : []
+      list.push(entry)
+      localStorage.setItem('reviews', JSON.stringify(list))
+      setForm({ name: '', rating: 5, message: '' })
+      setNotice('Thanks! Your review will show after approval.')
+    } catch (err) {
+      setNotice('Could not save your review. Please try again.')
+    }
+  }
+
+  const fallbackTestimonials = [
     {
       name: 'Sarah Johnson',
       text: 'The best bakery in town! Their chocolate chip cookies are absolutely divine. My family can\'t get enough!',
@@ -23,6 +85,19 @@ const Testimonials = () => {
       rating: 5,
     },
   ]
+
+function pastelColor() {
+  return `hsl(${Math.floor(Math.random() * 360)}, 70%, 80%)`
+}
+
+function initials(name = '') {
+  return name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase()
+}
 
   return (
     <section
@@ -115,6 +190,72 @@ const Testimonials = () => {
               </p>
             </motion.div>
           ))}
+        </div>
+
+        {/* Review submission form */}
+        <div className="mt-12 max-w-3xl mx-auto bg-gradient-to-br from-baby-pink/20 to-pastel-pink/20 rounded-2xl p-6 shadow-md">
+          <h3 className="text-2xl font-bold text-soft-brown mb-4 text-center">
+            Share your sweet experience
+          </h3>
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-semibold text-soft-brown mb-2">
+                  Your Name
+                </label>
+                <input
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors"
+                  placeholder="Sweet Fan"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-soft-brown mb-2">
+                  Rating
+                </label>
+                <select
+                  name="rating"
+                  value={form.rating}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors bg-white"
+                >
+                  {[5, 4, 3, 2, 1].map((r) => (
+                    <option key={r} value={r}>
+                      {r} - {r === 5 ? 'Perfect' : r === 4 ? 'Great' : 'Good'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-soft-brown mb-2">
+                Message
+              </label>
+              <textarea
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors"
+                rows="4"
+                placeholder="Tell us about your experience..."
+                required
+              />
+            </div>
+            {notice && (
+              <p className="text-center text-soft-brown font-semibold">{notice}</p>
+            )}
+            <div className="flex justify-center">
+              <button
+                type="submit"
+                className="px-6 py-3 bg-soft-brown text-white rounded-xl font-semibold hover:bg-[#C89664] transition-colors shadow-md"
+              >
+                Submit Review
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </section>

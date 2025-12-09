@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clever Bakes | Admin Login</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #ff8fb1;
+        --primary-dark: #ff6f91;
+        --bg: #fff7fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Poppins", system-ui, sans-serif;
+        background: radial-gradient(circle at 20% 20%, #fff0f6, transparent 35%),
+          radial-gradient(circle at 80% 0%, #ffe3ed, transparent 35%),
+          var(--bg);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .card {
+        width: min(420px, 100%);
+        background: #fff;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 20px 60px rgba(255, 143, 177, 0.25);
+      }
+      h1 {
+        margin: 0 0 10px;
+        text-align: center;
+      }
+      p {
+        margin: 0 0 18px;
+        text-align: center;
+        color: #6b7280;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #f4d8e5;
+        margin-bottom: 14px;
+        font-family: inherit;
+      }
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        padding: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(255, 143, 177, 0.35);
+      }
+      .hint {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Admin Login</h1>
+      <p>Welcome back, baker! Sign in to manage products, orders, and reviews.</p>
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" placeholder="admin" required />
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="••••••••••"
+          required
+        />
+        <button type="submit">Login</button>
+      </form>
+      <div class="hint">Default admin: admin / cleverbakes2025</div>
+    </div>
+
+    <script>
+      const ADMIN_USER = "admin";
+      const ADMIN_PASS = "cleverbakes2025";
+      const LOGIN_FLAG = "adminLoggedIn";
+
+      if (localStorage.getItem(LOGIN_FLAG) === "true") {
+        window.location.href = "admin.html";
+      }
+
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const username = e.target.username.value.trim();
+          const password = e.target.password.value.trim();
+          if (username === ADMIN_USER && password === ADMIN_PASS) {
+            localStorage.setItem(LOGIN_FLAG, "true");
+            window.location.href = "admin.html";
+          } else {
+            alert("Invalid credentials. Please try again.");
+          }
+        });
+    </script>
+  </body>
+</html>
+

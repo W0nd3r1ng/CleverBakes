@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clever Bakes | Admin Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <div class="brand">
+          <img
+            src="images/logo.jpg"
+            alt="logo"
+            width="72"
+            height="72"
+            style="border-radius: 50%; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08)"
+          />
+          <h1>Clever Bakes</h1>
+          <small>Admin Console</small>
+        </div>
+        <div class="nav">
+          <button data-section="products" class="active">Products</button>
+          <button data-section="reviews">Reviews</button>
+          <button data-section="orders">Orders</button>
+          <button id="logout-btn" class="btn ghost">Logout</button>
+        </div>
+      </aside>
+
+      <main>
+        <section class="card" id="products-section">
+          <h2>
+            Products
+            <button class="btn primary" id="add-product-btn">Add product</button>
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Description</th>
+                <th>Variations</th>
+                <th>Sizes</th>
+                <th>Image</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="reviews-section" style="display: none">
+          <h2>Reviews</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Rating</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="review-rows"></tbody>
+          </table>
+        </section>
+
+        <section class="card" id="orders-section" style="display: none">
+          <h2>Orders</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Flavor</th>
+                <th>Size</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal" id="product-modal">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 id="product-modal-title">Add Product</h3>
+          <button class="btn ghost" data-close-modal>&times;</button>
+        </div>
+        <form id="product-form">
+          <input type="hidden" id="product-id" />
+          <label>Name</label>
+          <input id="product-name" required />
+          <label>Price</label>
+          <input id="product-price" type="number" min="0" step="0.01" required />
+          <label>Description</label>
+          <textarea id="product-description" rows="3"></textarea>
+          <label>Variations (comma separated)</label>
+          <input id="product-variations" placeholder="e.g. Chocolate, Vanilla, Red Velvet" />
+          <label>Sizes (comma separated)</label>
+          <input id="product-sizes" placeholder="e.g. Small, Medium, Large" />
+          <label>Image</label>
+          <input id="product-image" type="file" accept="image/*" />
+          <img id="product-preview" class="img-preview" alt="" />
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Review Modal (view/edit) -->
+    <div class="modal" id="review-modal">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3>Review Details</h3>
+          <button class="btn ghost" data-close-modal>&times;</button>
+        </div>
+        <div id="review-detail" class="muted"></div>
+      </div>
+    </div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>
+

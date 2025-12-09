@@ -5,6 +5,7 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
   const [formData, setFormData] = useState({
     productName: product?.name || '',
     flavor: '',
+    size: '',
     quantity: '',
     clientName: '',
     contactNumber: '',
@@ -19,7 +20,8 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
     if (product) {
       setFormData({
         productName: product.name || '',
-        flavor: '',
+        flavor: product.variations?.[0] || '',
+        size: product.sizes?.[0] || '',
         quantity: '',
         clientName: '',
         contactNumber: '',
@@ -135,6 +137,7 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
 
 🧁 Product: ${formData.productName}
 🍫 Flavor: ${formData.flavor || 'N/A'}
+📏 Size: ${formData.size || 'N/A'}
 🔢 Quantity: ${formData.quantity}
 💰 Total: ₱${total}
 
@@ -142,6 +145,25 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
 📞 Contact: ${formData.contactNumber}
 📍 Address: ${formData.address}
 🚚 Method: ${formData.deliveryMethod}`
+
+    // Persist order to localStorage for admin dashboard
+    try {
+      const ordersRaw = localStorage.getItem('orders')
+      const orders = ordersRaw ? JSON.parse(ordersRaw) : []
+      orders.push({
+        id: Date.now().toString(),
+        productName: formData.productName,
+        customerName: formData.clientName,
+        status: 'Pending',
+        createdAt: new Date().toISOString(),
+        flavor: formData.flavor || '',
+        size: formData.size || '',
+        quantity: formData.quantity || 1,
+      })
+      localStorage.setItem('orders', JSON.stringify(orders))
+    } catch (e) {
+      console.warn('Could not save order to localStorage', e)
+    }
 
     // Create Messenger URL
     const messengerUrl = `https://m.me/61554594188313?text=${encodeURIComponent(summaryMessage)}`
@@ -158,7 +180,8 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
     // Reset form
     setFormData({
       productName: product?.name || '',
-      flavor: '',
+      flavor: product?.variations?.[0] || '',
+      size: product?.sizes?.[0] || '',
       quantity: '',
       clientName: '',
       contactNumber: '',
@@ -220,19 +243,64 @@ const OrderModal = ({ product, isOpen, onClose, onOrderSuccess }) => {
                   />
                 </div>
 
-                {/* Flavor (Optional) */}
+                {/* Flavor / Variation */}
                 <div>
                   <label className="block text-sm font-semibold text-soft-brown mb-2">
-                    Flavor <span className="text-gray-400 text-xs">(Optional)</span>
+                    Flavor / Variation
                   </label>
-                  <input
-                    type="text"
-                    name="flavor"
-                    value={formData.flavor}
-                    onChange={handleChange}
-                    placeholder="e.g., Chocolate, Vanilla, Ube..."
-                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors"
-                  />
+                  {product?.variations?.length ? (
+                    <select
+                      name="flavor"
+                      value={formData.flavor}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors bg-white"
+                    >
+                      {product.variations.map((v) => (
+                        <option key={v} value={v}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      name="flavor"
+                      value={formData.flavor}
+                      onChange={handleChange}
+                      placeholder="e.g., Chocolate, Vanilla, Ube..."
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors"
+                    />
+                  )}
+                </div>
+
+                {/* Size */}
+                <div>
+                  <label className="block text-sm font-semibold text-soft-brown mb-2">
+                    Size
+                  </label>
+                  {product?.sizes?.length ? (
+                    <select
+                      name="size"
+                      value={formData.size}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors bg-white"
+                    >
+                      {product.sizes.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      name="size"
+                      value={formData.size}
+                      onChange={handleChange}
+                      placeholder="e.g., 6-inch, 8-inch"
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-baby-pink focus:outline-none transition-colors"
+                    />
+                  )}
                 </div>
 
                 {/* Quantity */}

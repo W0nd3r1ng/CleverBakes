@@ -16,6 +16,35 @@ const Menu = () => {
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [orderProduct, setOrderProduct] = useState(null)
   const [showToast, setShowToast] = useState(false)
+  const [products, setProducts] = useState([])
+
+  // Load products from admin-managed localStorage if present
+  useEffect(() => {
+    const load = () => {
+      const remote =
+        typeof window !== 'undefined' && window.__CLEVER_DATA__?.getLatest
+          ? window.__CLEVER_DATA__.getLatest().products
+          : null
+      if (remote && remote.length) {
+        setProducts(
+          remote.map((p) => ({
+            ...p,
+            price: p.price ?? 0,
+            variations: p.variations || [],
+            sizes: p.sizes || [],
+          }))
+        )
+      } else {
+    setProducts(fallbackProducts)
+      }
+    }
+    load()
+    const onStorage = (e) => {
+      if (['products'].includes(e.key)) load()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
 
   // Close modal on ESC key
   useEffect(() => {
@@ -51,7 +80,7 @@ const Menu = () => {
     setOrderProduct(product)
   }
 
-  const products = [
+  const fallbackProducts = [
     {
       name: 'Banana Muffins',
       image: getImageUrl('banana muffins.jpg'),
@@ -190,9 +219,29 @@ const Menu = () => {
                   <h3 className="text-xl font-bold text-soft-brown mb-2">
                     {product.name}
                   </h3>
-                  <p className="text-gray-600 text-sm mb-4">
+                  <p className="text-gray-600 text-sm mb-3">
                     {product.description}
                   </p>
+                  {(product.variations?.length || product.sizes?.length) && (
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {product.variations?.map((v) => (
+                        <span
+                          key={v}
+                          className="text-xs bg-pastel-pink/60 text-soft-brown px-3 py-1 rounded-full"
+                        >
+                          {v}
+                        </span>
+                      ))}
+                      {product.sizes?.map((s) => (
+                        <span
+                          key={s}
+                          className="text-xs bg-cream text-soft-brown px-3 py-1 rounded-full"
+                        >
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <span className="text-lg font-bold text-soft-brown">
                       ₱{product.price}
